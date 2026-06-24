@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://rsms.me/">
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;}
+  ::selection{background:#E0E7FF;}
+  input,select,button,textarea{font-family:inherit;}
+  img{-webkit-user-drag:none;}
+  @keyframes edRise{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes edFade{from{opacity:0;}to{opacity:1;}}
+  @keyframes edReveal{from{clip-path:inset(0 0 100% 0);}to{clip-path:inset(0 0 0% 0);}}
+</style>
+</helmet>
+
+<div style="font-family:'Inter','Inter var',system-ui,sans-serif;color:#1C1917;background:#FAFAF9;min-height:100vh;-webkit-font-smoothing:antialiased;">
+
+  <header style="position:sticky;top:0;z-index:50;background:rgba(250,250,249,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #E7E5E4;">
+    <div style="max-width:1180px;margin:0 auto;padding:0 32px;height:64px;display:flex;align-items:center;gap:30px;">
+      <button onClick="{{ goHome }}" style="background:none;border:none;cursor:pointer;font:600 18px/1 Inter,sans-serif;letter-spacing:.22em;color:#1C1917;padding:0;">EDITIONS</button>
+      <nav style="display:flex;align-items:center;gap:24px;">
+        <button onClick="{{ goShopAll }}" style="background:none;border:none;cursor:pointer;font:500 14px/1 Inter,sans-serif;color:#44403C;padding:6px 0;" style-hover="color:#4F46E5;">Shop all</button>
+        <sc-for list="{{ navCats }}" as="c" hint-placeholder-count="5">
+          <button onClick="{{ c.go }}" style="background:none;border:none;cursor:pointer;font:500 14px/1 Inter,sans-serif;color:#44403C;padding:6px 0;" style-hover="color:#4F46E5;">{{ c.label }}</button>
+        </sc-for>
+        <sc-if value="{{ showAdminNav }}">
+          <button onClick="{{ goAdmin }}" style="display:inline-flex;align-items:center;gap:6px;background:none;border:none;cursor:pointer;font:600 14px/1 Inter,sans-serif;color:#4F46E5;padding:6px 0;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Admin</button>
+        </sc-if>
+      </nav>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:2px;">
+        <button onClick="{{ goShopAll }}" aria-label="Search" style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;border:none;background:transparent;color:#1C1917;cursor:pointer;" style-hover="background:#F5F5F4;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button>
+        <button onClick="{{ goAccount }}" aria-label="Account" style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;border:none;background:transparent;color:#1C1917;cursor:pointer;" style-hover="background:#F5F5F4;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
+        <button onClick="{{ goCart }}" aria-label="Bag" style="position:relative;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;border:none;background:transparent;color:#1C1917;cursor:pointer;" style-hover="background:#F5F5F4;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <sc-if value="{{ cartCount }}"><span style="position:absolute;top:2px;right:2px;min-width:17px;height:17px;padding:0 4px;border-radius:9999px;background:#4F46E5;color:#fff;font:600 11px/17px Inter,sans-serif;text-align:center;">{{ cartCount }}</span></sc-if>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= HOME ================= -->
+    <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+      <section style="position:relative;border-bottom:1px solid #1C1917;background:#FAFAF9;overflow:hidden;">
+        <div style="max-width:1180px;margin:0 auto;padding:0 32px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;align-items:center;min-height:620px;">
+            <div style="padding:80px 64px 80px 0;">
+              <div style="display:flex;align-items:center;gap:14px;">
+                <span style="height:1px;width:46px;background:#1C1917;display:block;"></span>
+                <span style="font:600 12px/1 Inter,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#44403C;">Est. 2021 — New Delhi</span>
+              </div>
+              <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-weight:500;font-size:clamp(46px,5.4vw,80px);line-height:.98;letter-spacing:-0.01em;margin:26px 0 0;color:#1C1917;">Prints worth<br/><span style="font-style:italic;font-weight:400;">living</span> with.</h1>
+              <p style="font-size:17px;line-height:1.6;color:#57534E;max-width:38ch;margin:28px 0 0;">Limited-run, museum-grade archival prints from independent photographers — signed, numbered, and shipped framed.</p>
+              <div style="display:flex;align-items:center;gap:22px;margin-top:38px;flex-wrap:wrap;">
+                <button onClick="{{ goShopAll }}" style="display:inline-flex;align-items:center;gap:10px;white-space:nowrap;background:#1C1917;color:#fff;border:none;border-radius:9999px;padding:15px 28px;font:600 15px/1 Inter,sans-serif;cursor:pointer;transition:background .18s;" style-hover="background:#4F46E5;">Shop all prints <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+                <span style="font:500 14px Inter,sans-serif;color:#78716C;">Archival paper · Ships in 5 days</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="position:absolute;top:0;bottom:0;right:0;width:50vw;">
+          <img src="https://picsum.photos/seed/coast77/1400/1700" alt="Coastal landscape" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" />
+          <div aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(105deg, rgba(28,25,23,0) 62%, rgba(28,25,23,.24) 100%);"></div>
+          <figure style="position:absolute;left:34px;bottom:30px;margin:0;display:flex;align-items:center;gap:12px;padding:9px 16px;background:rgba(250,250,249,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:9999px;">
+            <span style="font:600 12px/1 Inter,sans-serif;letter-spacing:.04em;color:#1C1917;">Coastal fog</span>
+            <span style="width:3px;height:3px;border-radius:9999px;background:#A8A29E;"></span>
+            <span style="font:500 12px/1 Inter,sans-serif;color:#78716C;">Maya Iyer · № 04 / 50</span>
+          </figure>
+        </div>
+      </section>
+
+      <section style="max-width:1180px;margin:0 auto;padding:80px 32px 0;">
+        <h2 style="font:600 24px/1.1 Inter,sans-serif;letter-spacing:-0.02em;margin:0 0 28px;">Shop by collection</h2>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:20px;">
+          <sc-for list="{{ collections }}" as="c">
+            <button onClick="{{ c.go }}" style="display:block;padding:0;border:none;background:none;cursor:pointer;text-align:left;">
+              <div style="border:1px solid #E7E5E4;border-radius:3px;overflow:hidden;aspect-ratio:4/5;background:#F5F4F2;transition:border-color .18s;" style-hover="border-color:#A8A29E;">
+                <img src="{{ c.image }}" alt="{{ c.label }}" style="width:100%;height:100%;object-fit:cover;display:block;" />
+              </div>
+              <div style="margin-top:11px;font:600 15px Inter,sans-serif;letter-spacing:-0.01em;">{{ c.label }}</div>
+              <div style="font:500 13px Inter,sans-serif;color:#78716C;margin-top:1px;">{{ c.count }}</div>
+            </button>
+          </sc-for>
+        </div>
+      </section>
+
+      <section style="max-width:1180px;margin:0 auto;padding:72px 32px 92px;">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:28px;">
+          <h2 style="font:600 24px/1.1 Inter,sans-serif;letter-spacing:-0.02em;margin:0;">New this week</h2>
+          <button onClick="{{ goShopAll }}" style="background:none;border:none;cursor:pointer;font:600 14px Inter,sans-serif;color:#4F46E5;display:inline-flex;align-items:center;gap:6px;">View all <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:36px 28px;">
+          <sc-for list="{{ homeFeatured }}" as="item">
+            <div onClick="{{ item.open }}" style="cursor:pointer;transition:transform .18s cubic-bezier(0,0,.2,1);" style-hover="transform:translateY(-3px);">
+              <div style="border:1px solid #E7E5E4;border-radius:3px;overflow:hidden;background:#fff;transition:box-shadow .2s;" style-hover="box-shadow:0 12px 30px -16px rgba(28,25,23,.28);">
+                <img src="{{ item.image }}" alt="{{ item.title }}" style="display:block;width:100%;aspect-ratio:4/5;object-fit:cover;" />
+              </div>
+              <div style="margin-top:14px;">
+                <div style="font:600 15px Inter,sans-serif;letter-spacing:-0.01em;">{{ item.title }}</div>
+                <sc-if value="{{ showPhotographer }}"><div style="font:500 13px Inter,sans-serif;color:#78716C;margin-top:2px;">{{ item.photographer }}</div></sc-if>
+                <div style="margin-top:7px;font:600 15px Inter,sans-serif;font-variant-numeric:tabular-nums;">{{ item.priceLabel }}</div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+
+      <section style="border-top:1px solid #E7E5E4;">
+        <div style="max-width:1180px;margin:0 auto;padding:64px 32px;display:grid;grid-template-columns:repeat(3,1fr);gap:56px;">
+          <div>
+            <h4 style="font:600 16px Inter,sans-serif;margin:0 0 8px;">Archival quality</h4>
+            <p style="font-size:14px;line-height:1.65;color:#57534E;margin:0;">Giclée printed on 310 gsm cotton rag, rated to last 100+ years without fading.</p>
+          </div>
+          <div>
+            <h4 style="font:600 16px Inter,sans-serif;margin:0 0 8px;">Sustainably framed</h4>
+            <p style="font-size:14px;line-height:1.65;color:#57534E;margin:0;">Frames are milled from FSC-certified timber and assembled to order in India.</p>
+          </div>
+          <div>
+            <h4 style="font:600 16px Inter,sans-serif;margin:0 0 8px;">Ships in 5 days</h4>
+            <p style="font-size:14px;line-height:1.65;color:#57534E;margin:0;">Carefully boxed and tracked. Free returns within 30 days, no questions asked.</p>
+          </div>
+        </div>
+      </section>
+    </sc-if>
+
+    <!-- ================= PLP ================= -->
+    <sc-if value="{{ isPLP }}">
+      <section style="max-width:1180px;margin:0 auto;padding:44px 32px 88px;">
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:34px;">
+          <div>
+            <h1 style="font:600 32px/1.1 Inter,sans-serif;letter-spacing:-0.03em;margin:0;">{{ plpTitle }}</h1>
+            <div style="font:500 14px Inter,sans-serif;color:#78716C;margin-top:8px;">{{ plpCountLabel }}</div>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:9px;font:500 14px Inter,sans-serif;color:#57534E;">Sort
+            <select value="{{ sort }}" onChange="{{ onSort }}" style="padding:9px 12px;border:1px solid #D6D3D1;border-radius:10px;background:#fff;font:500 14px Inter,sans-serif;color:#1C1917;cursor:pointer;">
+              <option value="featured">Featured</option>
+              <option value="price-asc">Price: low to high</option>
+              <option value="price-desc">Price: high to low</option>
+            </select>
+          </label>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:9px;margin-bottom:36px;">
+          <sc-for list="{{ catRail }}" as="c" hint-placeholder-count="6">
+            <button onClick="{{ c.select }}" style="{{ c.style }}">{{ c.label }}</button>
+          </sc-for>
+        </div>
+        <div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:40px 28px;">
+            <sc-for list="{{ plpProducts }}" as="item">
+              <div onClick="{{ item.open }}" style="cursor:pointer;transition:transform .18s cubic-bezier(0,0,.2,1);" style-hover="transform:translateY(-3px);">
+                <div style="border:1px solid #E7E5E4;border-radius:3px;overflow:hidden;background:#fff;transition:box-shadow .2s;" style-hover="box-shadow:0 12px 30px -16px rgba(28,25,23,.28);">
+                  <img src="{{ item.image }}" alt="{{ item.title }}" style="display:block;width:100%;aspect-ratio:4/5;object-fit:cover;" />
+                </div>
+                <div style="margin-top:14px;">
+                  <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;">
+                    <div style="font:600 15px Inter,sans-serif;letter-spacing:-0.01em;">{{ item.title }}</div>
+                    <div style="font:600 15px Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;">{{ item.priceLabel }}</div>
+                  </div>
+                  <sc-if value="{{ showPhotographer }}"><div style="font:500 13px Inter,sans-serif;color:#78716C;margin-top:3px;">{{ item.photographer }}</div></sc-if>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </section>
+    </sc-if>
+
+    <!-- ================= PDP ================= -->
+    <sc-if value="{{ isPDP }}">
+      <section style="max-width:1180px;margin:0 auto;padding:32px 32px 88px;">
+        <div style="display:flex;align-items:center;gap:8px;font:500 14px Inter,sans-serif;color:#78716C;margin-bottom:32px;">
+          <button onClick="{{ goShopAll }}" style="background:none;border:none;padding:0;cursor:pointer;color:#78716C;font:inherit;" style-hover="color:#4F46E5;">Shop all</button>
+          <span>/</span><span>{{ cpCategory }}</span><span>/</span><span style="color:#1C1917;">{{ cpTitle }}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1.15fr 400px;gap:56px;align-items:start;">
+          <div style="position:sticky;top:88px;border:1px solid #E7E5E4;border-radius:3px;overflow:hidden;background:#fff;">
+            <img src="{{ cpImage }}" alt="{{ cpTitle }}" style="display:block;width:100%;aspect-ratio:4/5;object-fit:cover;" />
+          </div>
+          <div>
+            <div style="font:600 12px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#4F46E5;">{{ cpCategory }}</div>
+            <h1 style="font:600 30px/1.14 Inter,sans-serif;letter-spacing:-0.03em;margin:12px 0 0;">{{ cpTitle }}</h1>
+            <div style="display:flex;align-items:center;gap:14px;margin-top:12px;">
+              <sc-if value="{{ showPhotographer }}"><span style="font:500 15px Inter,sans-serif;color:#57534E;">by {{ cpPhotographer }}</span></sc-if>
+              <span style="display:inline-flex;align-items:center;gap:5px;font:500 14px Inter,sans-serif;color:#57534E;font-variant-numeric:tabular-nums;"><svg width="15" height="15" viewBox="0 0 24 24" fill="#FB7185" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><strong style="font-weight:700;color:#1C1917;">4.9</strong> (32)</span>
+            </div>
+            <div style="font:700 26px Inter,sans-serif;font-variant-numeric:tabular-nums;margin:24px 0 0;">{{ pdpPriceLabel }}</div>
+
+            <div style="margin-top:28px;">
+              <div style="font:600 14px Inter,sans-serif;margin-bottom:11px;">Size</div>
+              <div style="display:flex;gap:10px;">
+                <sc-for list="{{ sizeOptions }}" as="s" hint-placeholder-count="3">
+                  <button onClick="{{ s.select }}" style="{{ s.style }}">
+                    <div style="font:700 15px Inter,sans-serif;">{{ s.label }}</div>
+                    <div style="font:500 12px Inter,sans-serif;color:#78716C;margin-top:2px;">{{ s.dim }}</div>
+                    <div style="font:600 13px Inter,sans-serif;margin-top:6px;font-variant-numeric:tabular-nums;">{{ s.priceLabel }}</div>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="margin-top:24px;">
+              <div style="font:600 14px Inter,sans-serif;margin-bottom:11px;">Frame</div>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                <sc-for list="{{ frameOptions }}" as="fr" hint-placeholder-count="4">
+                  <button onClick="{{ fr.select }}" style="{{ fr.style }}"><span style="{{ fr.swatchStyle }}"></span>{{ fr.label }}</button>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:12px;margin-top:30px;align-items:stretch;">
+              <div style="display:flex;align-items:center;border:1px solid #D6D3D1;border-radius:10px;overflow:hidden;">
+                <button onClick="{{ pdpDec }}" aria-label="Decrease" style="width:44px;height:48px;border:none;background:#fff;cursor:pointer;color:#1C1917;display:flex;align-items:center;justify-content:center;" style-hover="background:#F5F5F4;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+                <span style="min-width:36px;text-align:center;font:600 16px Inter,sans-serif;font-variant-numeric:tabular-nums;">{{ pdpQty }}</span>
+                <button onClick="{{ pdpInc }}" aria-label="Increase" style="width:44px;height:48px;border:none;background:#fff;cursor:pointer;color:#1C1917;display:flex;align-items:center;justify-content:center;" style-hover="background:#F5F5F4;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button>
+              </div>
+              <button onClick="{{ addFromPdp }}" style="flex:1;display:inline-flex;align-items:center;justify-content:center;gap:9px;background:#4F46E5;color:#fff;border:none;border-radius:10px;padding:0 24px;height:48px;font:600 15px Inter,sans-serif;cursor:pointer;" style-hover="background:#4338CA;">Add to bag</button>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:26px;padding-top:24px;border-top:1px solid #E7E5E4;color:#57534E;font:500 14px Inter,sans-serif;">
+              <span>Archival giclée, signed &amp; numbered — edition of 50</span>
+              <span>Ships in 5 days · free returns within 30 days</span>
+            </div>
+            <p style="font-size:15px;line-height:1.65;color:#57534E;margin:22px 0 0;">{{ cpDesc }}</p>
+          </div>
+        </div>
+
+        <div style="margin-top:88px;">
+          <h2 style="font:600 22px/1.1 Inter,sans-serif;letter-spacing:-0.02em;margin:0 0 28px;">You may also like</h2>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:28px;">
+            <sc-for list="{{ related }}" as="item">
+              <div onClick="{{ item.open }}" style="cursor:pointer;transition:transform .18s cubic-bezier(0,0,.2,1);" style-hover="transform:translateY(-3px);">
+                <div style="border:1px solid #E7E5E4;border-radius:3px;overflow:hidden;background:#fff;transition:box-shadow .2s;" style-hover="box-shadow:0 12px 30px -16px rgba(28,25,23,.28);">
+                  <img src="{{ item.image }}" alt="{{ item.title }}" style="display:block;width:100%;aspect-ratio:4/5;object-fit:cover;" />
+                </div>
+                <div style="margin-top:13px;font:600 15px Inter,sans-serif;letter-spacing:-0.01em;">{{ item.title }}</div>
+                <div style="margin-top:5px;font:600 15px Inter,sans-serif;font-variant-numeric:tabular-nums;">{{ item.priceLabel }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </section>
+    </sc-if>
+
+    <!-- ================= CART ================= -->
+    <sc-if value="{{ isCart }}">
+      <section style="max-width:1180px;margin:0 auto;padding:44px 32px 88px;">
+        <h1 style="font:600 32px/1.1 Inter,sans-serif;letter-spacing:-0.03em;margin:0 0 32px;">Your bag</h1>
+        <sc-if value="{{ cartEmpty }}">
+          <div style="border:1px solid #E7E5E4;border-radius:18px;padding:80px 32px;text-align:center;background:#fff;">
+            <h3 style="font:600 20px Inter,sans-serif;margin:0 0 6px;">Your bag is empty</h3>
+            <p style="font-size:15px;color:#57534E;margin:0 0 24px;">Browse the collection and add a print you love.</p>
+            <button onClick="{{ goShopAll }}" style="display:inline-flex;align-items:center;gap:8px;background:#4F46E5;color:#fff;border:none;border-radius:10px;padding:13px 22px;font:600 15px Inter,sans-serif;cursor:pointer;" style-hover="background:#4338CA;">Shop all prints</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ hasItems }}">
+          <div style="display:grid;grid-template-columns:1fr 340px;gap:48px;align-items:start;">
+            <div style="display:flex;flex-direction:column;">
+              <sc-for list="{{ cartItems }}" as="it">
+                <div style="display:flex;gap:20px;padding:24px 0;border-bottom:1px solid #E7E5E4;">
+                  <div style="border:1px solid #E7E5E4;border-radius:3px;overflow:hidden;flex:none;background:#fff;"><img src="{{ it.image }}" alt="{{ it.title }}" style="display:block;width:74px;height:92px;object-fit:cover;" /></div>
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;">
+                    <div style="display:flex;justify-content:space-between;gap:12px;">
+                      <div style="font:600 16px Inter,sans-serif;letter-spacing:-0.01em;">{{ it.title }}</div>
+                      <button onClick="{{ it.remove }}" aria-label="Remove" style="background:none;border:none;cursor:pointer;color:#A8A29E;padding:2px;" style-hover="color:#1C1917;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+                    </div>
+                    <div style="font:500 13px Inter,sans-serif;color:#78716C;margin-top:3px;">{{ it.sizeLabel }} · {{ it.frameLabel }}</div>
+                    <div style="margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;">
+                      <div style="display:flex;align-items:center;border:1px solid #D6D3D1;border-radius:9px;overflow:hidden;">
+                        <button onClick="{{ it.dec }}" aria-label="Decrease" style="width:36px;height:38px;border:none;background:#fff;cursor:pointer;color:#1C1917;display:flex;align-items:center;justify-content:center;" style-hover="background:#F5F5F4;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+                        <span style="min-width:32px;text-align:center;font:600 15px Inter,sans-serif;font-variant-numeric:tabular-nums;">{{ it.qty }}</span>
+                        <button onClick="{{ it.inc }}" aria-label="Increase" style="width:36px;height:38px;border:none;background:#fff;cursor:pointer;color:#1C1917;display:flex;align-items:center;justify-content:center;" style-hover="background:#F5F5F4;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button>
+                      </div>
+                      <div style="font:700 16px Inter,sans-serif;font-variant-numeric:tabular-nums;">{{ it.lineLabel }}</div>
+                    </div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="position:sticky;top:88px;border:1px solid #E7E5E4;border-radius:18px;padding:24px;background:#fff;">
+              <h3 style="font:600 18px Inter,sans-serif;margin:0 0 18px;">Order summary</h3>
+              <div style="display:flex;justify-content:space-between;font:500 15px Inter,sans-serif;color:#57534E;margin-bottom:12px;"><span>Subtotal</span><span style="font-variant-numeric:tabular-nums;color:#1C1917;">{{ subtotalLabel }}</span></div>
+              <div style="display:flex;justify-content:space-between;font:500 15px Inter,sans-serif;color:#57534E;margin-bottom:16px;"><span>Shipping</span><span style="font-variant-numeric:tabular-nums;color:#1C1917;">{{ shippingLabel }}</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:16px;border-top:1px solid #E7E5E4;margin-bottom:6px;"><span style="font:600 16px Inter,sans-serif;">Total</span><span style="font:700 22px Inter,sans-serif;font-variant-numeric:tabular-nums;">{{ totalLabel }}</span></div>
+              <div style="font:500 13px Inter,sans-serif;color:#78716C;margin-bottom:18px;">{{ freeShipNote }}</div>
+              <button onClick="{{ goCheckout }}" style="width:100%;display:inline-flex;align-items:center;justify-content:center;gap:9px;background:#4F46E5;color:#fff;border:none;border-radius:10px;padding:14px;font:600 15px Inter,sans-serif;cursor:pointer;" style-hover="background:#4338CA;">Checkout <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+              <button onClick="{{ goShopAll }}" style="width:100%;background:none;border:none;cursor:pointer;color:#57534E;font:500 14px Inter,sans-serif;margin-top:14px;" style-hover="color:#4F46E5;">Continue shopping</button>
+            </div>
+          </div>
+        </sc-if>
+      </section>
+    </sc-if>
+
+    <!-- ================= CHECKOUT ================= -->
+    <sc-if value="{{ isCheckout }}">
+      <section style="max-width:1080px;margin:0 auto;padding:44px 32px 88px;">
+        <h1 style="font:600 32px/1.1 Inter,sans-serif;letter-spacing:-0.03em;margin:0 0 32px;">Checkout</h1>
+        <div style="display:grid;grid-template-columns:1fr 360px;gap:48px;align-items:start;">
+          <div style="display:flex;flex-direction:column;gap:36px;">
+            <div>
+              <h3 style="font:600 16px Inter,sans-serif;margin:0 0 16px;">Contact</h3>
+              <label style="display:block;font:500 13px Inter,sans-serif;color:#57534E;margin-bottom:6px;">Email address</label>
+              <input type="email" placeholder="you@example.com" style="width:100%;padding:12px 14px;border:1px solid #D6D3D1;border-radius:10px;font:500 15px Inter,sans-serif;color:#1C1917;outline:none;" style-focus="border-color:#4F46E5;box-shadow:0 0 0 3px rgba(79,70,229,.18);" />
+            </div>
+            <div>
+              <h3 style="font:600 16px Inter,sans-serif;margin:0 0 16px;">Shipping address</h3>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                <div style="grid-column:1 / -1;"><label style="display:block;font:500 13px Inter,sans-serif;color:#57534E;margin-bottom:6px;">Full name</label><input placeholder="Aarav Sharma" style="width:100%;padding:12px 14px;border:1px solid #D6D3D1;border-radius:10px;font:500 15px Inter,sans-serif;outline:none;" style-focus="border-color:#4F46E5;box-shadow:0 0 0 3px rgba(79,70,229,.18);" /></div>
+                <div style="grid-column:1 / -1;"><label style="display:block;font:500 13px Inter,sans-serif;color:#57534E;margin-bottom:6px;">Address</label><input placeholder="Flat / house no., street" style="width:100%;padding:12px 14px;border:1px solid #D6D3D1;border-radius:10px;font:500 15px Inter,sans-serif;outline:none;" style-focus="border-color:#4F46E5;box-shadow:0 0 0 3px rgba(79,70,229,.18);" /></div>
+                <div><label style="display:block;font:500 13px Inter,sans-serif;color:#57534E;margin-bottom:6px;">City</label><input placeholder="Mumbai" style="width:100%;padding:12px 14px;border:1px solid #D6D3D1;border-radius:10px;font:500 15px Inter,sans-serif;outline:none;" style-focus="border-color:#4F46E5;box-shadow:0 0 0 3px rgba(79,70,229,.18);" /></div>
+                <div><label style="display:block;font:500 13px Inter,sans-serif;color:#57534E;margin-bottom:6px;">State</label><input placeholder="Maharashtra" style="width:100%;padding:12px 14px;border:1px solid #D6D3D1;border-radius:10px;font:500 15px Inter,sans-serif;outline:none;" style-focus="border-color:#4F46E5;box-shadow:0 0 0 3px rgba(79,70,229,.18);" /></div>
+                <div><label style="display:block;font:500 13px Inter,sans-serif;color:#57534E;margin-bottom:6px;">PIN code</label><input placeholder="400001" style="width:100%;padding:12px 14px;border:1px solid #D6D3D1;border-radius:10px;font:500 15px Inter,sans-serif;outline:none;font-variant-numeric:tabular-nums;" style-focus="border-color:#4F46E5;box-shadow:0 0 0 3px rgba(79,70,229,.18);" /></div>
+                <div><label style="display:block;font:500 13px Inter,sans-serif;color:#57534E;margin-bottom:6px;">Phone</label><input placeholder="+91 98765 43210" style="width:100%;padding:12px 14px;border:1px solid #D6D3D1;border-radius:10px;font:500 15px Inter,sans-serif;outline:none;font-variant-numeric:tabular-nums;" style-focus="border-color:#4F46E5;box-shadow:0 0 0 3px rgba(79,70,229,.18);" /></div>
+              </div>
+            </div>
+            <div>
+              <h3 style="font:600 16px Inter,sans-serif;margin:0 0 16px;">Payment</h3>
+              <div style="display:flex;gap:10px;margin-bottom:18px;">
+                <span style="display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border:1px solid #4F46E5;background:#EEF2FF;border-radius:9999px;font:600 14px Inter,sans-serif;color:#4F46E5;">Card</span>
+                <span style="display:inline-flex;align-items:center;padding:9px 16px;border:1px solid #D6D3D1;border-radius:9999px;font:500 14px Inter,sans-serif;color:#57534E;">UPI</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                <div style="grid-column:1 / -1;"><label style="display:block;font:500 13px Inter,sans-serif;color:#57534E;margin-bottom:6px;">Card number</label><input placeholder="1234 5678 9012 3456" style="width:100%;padding:12px 14px;border:1px solid #D6D3D1;border-radius:10px;font:500 15px Inter,sans-serif;outline:none;font-variant-numeric:tabular-nums;" style-focus="border-color:#4F46E5;box-shadow:0 0 0 3px rgba(79,70,229,.18);" /></div>
+                <div><label style="display:block;font:500 13px Inter,sans-serif;color:#57534E;margin-bottom:6px;">Expiry</label><input placeholder="MM / YY" style="width:100%;padding:12px 14px;border:1px solid #D6D3D1;border-radius:10px;font:500 15px Inter,sans-serif;outline:none;font-variant-numeric:tabular-nums;" style-focus="border-color:#4F46E5;box-shadow:0 0 0 3px rgba(79,70,229,.18);" /></div>
+                <div><label style="display:block;font:500 13px Inter,sans-serif;color:#57534E;margin-bottom:6px;">CVC</label><input placeholder="123" style="width:100%;padding:12px 14px;border:1px solid #D6D3D1;border-radius:10px;font:500 15px Inter,sans-serif;outline:none;font-variant-numeric:tabular-nums;" style-focus="border-color:#4F46E5;box-shadow:0 0 0 3px rgba(79,70,229,.18);" /></div>
+              </div>
+            </div>
+          </div>
+          <div style="position:sticky;top:88px;border:1px solid #E7E5E4;border-radius:18px;padding:24px;background:#fff;">
+            <h3 style="font:600 18px Inter,sans-serif;margin:0 0 18px;">Order summary</h3>
+            <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:18px;">
+              <sc-for list="{{ cartItems }}" as="it">
+                <div style="display:flex;gap:12px;align-items:center;">
+                  <div style="border:1px solid #E7E5E4;border-radius:2px;overflow:hidden;flex:none;background:#fff;"><img src="{{ it.image }}" alt="{{ it.title }}" style="display:block;width:44px;height:54px;object-fit:cover;" /></div>
+                  <div style="flex:1;min-width:0;"><div style="font:600 14px Inter,sans-serif;">{{ it.title }}</div><div style="font:500 12px Inter,sans-serif;color:#78716C;">{{ it.sizeLabel }} · {{ it.frameLabel }} · {{ it.qty }}</div></div>
+                  <div style="font:600 14px Inter,sans-serif;font-variant-numeric:tabular-nums;">{{ it.lineLabel }}</div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display:flex;justify-content:space-between;font:500 15px Inter,sans-serif;color:#57534E;margin-bottom:10px;padding-top:16px;border-top:1px solid #E7E5E4;"><span>Subtotal</span><span style="font-variant-numeric:tabular-nums;color:#1C1917;">{{ subtotalLabel }}</span></div>
+            <div style="display:flex;justify-content:space-between;font:500 15px Inter,sans-serif;color:#57534E;margin-bottom:16px;"><span>Shipping</span><span style="font-variant-numeric:tabular-nums;color:#1C1917;">{{ shippingLabel }}</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:16px;border-top:1px solid #E7E5E4;margin-bottom:18px;"><span style="font:600 16px Inter,sans-serif;">Total</span><span style="font:700 22px Inter,sans-serif;font-variant-numeric:tabular-nums;">{{ totalLabel }}</span></div>
+            <button onClick="{{ placeOrder }}" style="width:100%;display:inline-flex;align-items:center;justify-content:center;gap:9px;background:#4F46E5;color:#fff;border:none;border-radius:10px;padding:14px;font:600 15px Inter,sans-serif;cursor:pointer;" style-hover="background:#4338CA;">Place order</button>
+            <div style="text-align:center;margin-top:14px;color:#78716C;font:500 13px Inter,sans-serif;">Payments secured by Razorpay</div>
+          </div>
+        </div>
+      </section>
+    </sc-if>
+
+    <!-- ================= CONFIRMATION ================= -->
+    <sc-if value="{{ isConfirm }}">
+      <section style="max-width:600px;margin:0 auto;padding:80px 32px 96px;text-align:center;">
+        <div style="display:inline-flex;align-items:center;justify-content:center;width:60px;height:60px;border-radius:9999px;background:#DCFCE7;color:#15803D;margin-bottom:24px;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <h1 style="font:600 30px/1.18 Inter,sans-serif;letter-spacing:-0.03em;margin:0 0 10px;">Thank you — your order is confirmed</h1>
+        <p style="font-size:16px;color:#57534E;margin:0 0 32px;">Order <strong style="color:#1C1917;font-variant-numeric:tabular-nums;">{{ lastOrderNumber }}</strong> · a receipt is on its way to your inbox.</p>
+        <div style="border:1px solid #E7E5E4;border-radius:18px;padding:24px;text-align:left;background:#fff;">
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <sc-for list="{{ lastOrderItems }}" as="it">
+              <div style="display:flex;gap:14px;align-items:center;">
+                <div style="border:1px solid #E7E5E4;border-radius:2px;overflow:hidden;flex:none;background:#fff;"><img src="{{ it.image }}" alt="{{ it.title }}" style="display:block;width:48px;height:60px;object-fit:cover;" /></div>
+                <div style="flex:1;min-width:0;"><div style="font:600 15px Inter,sans-serif;">{{ it.title }}</div><div style="font:500 13px Inter,sans-serif;color:#78716C;">{{ it.sizeLabel }} · {{ it.qtyLabel }}</div></div>
+                <div style="font:600 15px Inter,sans-serif;font-variant-numeric:tabular-nums;">{{ it.lineLabel }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:18px;padding-top:16px;border-top:1px solid #E7E5E4;"><span style="font:600 16px Inter,sans-serif;">Total paid</span><span style="font:700 20px Inter,sans-serif;font-variant-numeric:tabular-nums;">{{ lastOrderTotal }}</span></div>
+        </div>
+        <div style="display:flex;gap:12px;justify-content:center;margin-top:30px;">
+          <button onClick="{{ goShopAll }}" style="display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1C1917;border:1px solid #D6D3D1;border-radius:10px;padding:13px 22px;font:600 15px Inter,sans-serif;cursor:pointer;" style-hover="background:#F5F5F4;">Continue shopping</button>
+          <button onClick="{{ goAccount }}" style="display:inline-flex;align-items:center;gap:8px;background:#4F46E5;color:#fff;border:none;border-radius:10px;padding:13px 22px;font:600 15px Inter,sans-serif;cursor:pointer;" style-hover="background:#4338CA;">View your orders</button>
+        </div>
+      </section>
+    </sc-if>
+
+    <!-- ================= ACCOUNT ================= -->
+    <sc-if value="{{ isAccount }}">
+      <section style="max-width:1080px;margin:0 auto;padding:44px 32px 88px;">
+        <h1 style="font:600 32px/1.1 Inter,sans-serif;letter-spacing:-0.03em;margin:0 0 32px;">Your account</h1>
+        <div style="display:grid;grid-template-columns:200px 1fr;gap:48px;align-items:start;">
+          <aside style="display:flex;flex-direction:column;gap:2px;">
+            <span style="padding:10px 14px;border-radius:10px;background:#EEF2FF;color:#4F46E5;font:600 15px Inter,sans-serif;">Orders</span>
+            <span style="padding:10px 14px;border-radius:10px;color:#57534E;font:500 15px Inter,sans-serif;">Addresses</span>
+            <span style="padding:10px 14px;border-radius:10px;color:#57534E;font:500 15px Inter,sans-serif;">Account details</span>
+            <span style="padding:10px 14px;border-radius:10px;color:#57534E;font:500 15px Inter,sans-serif;">Sign out</span>
+            <div style="margin-top:20px;padding-top:20px;border-top:1px solid #E7E5E4;">
+              <div style="font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#A8A29E;margin:0 0 10px 2px;">View as</div>
+              <div style="display:inline-flex;background:#F0EEEC;border-radius:10px;padding:3px;">
+                <button onClick="{{ setRoleCustomer }}" style="{{ roleCustStyle }}">Customer</button>
+                <button onClick="{{ setRoleAdmin }}" style="{{ roleAdminStyle }}">Admin</button>
+              </div>
+              <sc-if value="{{ roleIsAdmin }}">
+                <button onClick="{{ goAdmin }}" style="margin-top:12px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#1C1917;color:#fff;border:none;border-radius:10px;padding:11px;font:600 14px Inter,sans-serif;cursor:pointer;" style-hover="background:#4F46E5;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Admin dashboard</button>
+              </sc-if>
+            </div>
+          </aside>
+          <div>
+            <h2 style="font:600 20px Inter,sans-serif;margin:0 0 18px;">Order history</h2>
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <sc-for list="{{ orders }}" as="o" hint-placeholder-count="2">
+                <div style="border:1px solid #E7E5E4;border-radius:18px;padding:22px;background:#fff;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                    <div>
+                      <div style="font:700 16px Inter,sans-serif;font-variant-numeric:tabular-nums;">{{ o.id }}</div>
+                      <div style="font:500 13px Inter,sans-serif;color:#78716C;margin-top:3px;">Placed {{ o.date }} · {{ o.itemCount }}</div>
+                    </div>
+                    <span style="{{ o.chipStyle }}">{{ o.status }}</span>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:18px;padding-top:18px;border-top:1px solid #E7E5E4;">
+                    <div style="display:flex;gap:8px;">
+                      <sc-for list="{{ o.thumbs }}" as="t">
+                        <div style="border:1px solid #E7E5E4;border-radius:2px;overflow:hidden;background:#fff;"><img src="{{ t.image }}" alt="" style="display:block;width:40px;height:50px;object-fit:cover;" /></div>
+                      </sc-for>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:18px;">
+                      <span style="font:700 17px Inter,sans-serif;font-variant-numeric:tabular-nums;">{{ o.totalLabel }}</span>
+                      <button onClick="{{ o.view }}" style="background:none;border:none;cursor:pointer;color:#4F46E5;font:600 15px Inter,sans-serif;display:inline-flex;align-items:center;gap:6px;">View order <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+                    </div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </section>
+    </sc-if>
+
+    <!-- ================= ADMIN ================= -->
+    <sc-if value="{{ isAdmin }}">
+      <section style="max-width:1180px;margin:0 auto;padding:44px 32px 88px;">
+        <sc-if value="{{ adminRestricted }}">
+          <div style="border:1px solid #E7E5E4;border-radius:18px;padding:72px 32px;text-align:center;background:#fff;max-width:520px;margin:40px auto;">
+            <div style="display:inline-flex;align-items:center;justify-content:center;width:60px;height:60px;border-radius:9999px;background:#F5F5F4;color:#78716C;margin-bottom:18px;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+            <h3 style="font:600 20px Inter,sans-serif;margin:0 0 6px;">Restricted area</h3>
+            <p style="font-size:15px;color:#57534E;margin:0 0 22px;">The orders dashboard is only available to accounts with the admin role.</p>
+            <button onClick="{{ setRoleAdmin }}" style="display:inline-flex;align-items:center;gap:8px;background:#1C1917;color:#fff;border:none;border-radius:10px;padding:12px 22px;font:600 15px Inter,sans-serif;cursor:pointer;" style-hover="background:#4F46E5;">Switch to admin view</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ adminAllowed }}">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;">
+            <h1 style="font:600 32px/1.1 Inter,sans-serif;letter-spacing:-0.03em;margin:0;">Orders</h1>
+            <span style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:9999px;background:#EEF2FF;color:#4F46E5;font:600 12px Inter,sans-serif;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Admin</span>
+          </div>
+          <p style="font:500 14px Inter,sans-serif;color:#78716C;margin:0 0 28px;">Every order placed across the store, most recent first.</p>
+
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px;">
+            <div style="border:1px solid #E7E5E4;border-radius:16px;padding:20px 22px;background:#fff;">
+              <div style="font:600 12px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#A8A29E;">Total orders</div>
+              <div style="font:700 28px Inter,sans-serif;font-variant-numeric:tabular-nums;margin-top:8px;">{{ adminOrdersCount }}</div>
+            </div>
+            <div style="border:1px solid #E7E5E4;border-radius:16px;padding:20px 22px;background:#fff;">
+              <div style="font:600 12px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#A8A29E;">Revenue</div>
+              <div style="font:700 28px Inter,sans-serif;font-variant-numeric:tabular-nums;margin-top:8px;">{{ adminRevenueLabel }}</div>
+            </div>
+            <div style="border:1px solid #E7E5E4;border-radius:16px;padding:20px 22px;background:#fff;">
+              <div style="font:600 12px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#A8A29E;">Awaiting fulfilment</div>
+              <div style="font:700 28px Inter,sans-serif;font-variant-numeric:tabular-nums;margin-top:8px;">{{ adminPendingCount }}</div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:18px;">
+            <div style="position:relative;flex:1;min-width:240px;">
+              <span style="position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#A8A29E;pointer-events:none;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>
+              <input value="{{ adminEmail }}" onInput="{{ onAdminEmail }}" placeholder="Filter by customer email" style="width:100%;padding:11px 14px 11px 38px;border:1px solid #D6D3D1;border-radius:10px;font:500 14px Inter,sans-serif;color:#1C1917;outline:none;" style-focus="border-color:#4F46E5;box-shadow:0 0 0 3px rgba(79,70,229,.18);" />
+            </div>
+            <select value="{{ adminStatus }}" onChange="{{ onAdminStatus }}" style="padding:11px 14px;border:1px solid #D6D3D1;border-radius:10px;background:#fff;font:500 14px Inter,sans-serif;color:#1C1917;cursor:pointer;">
+              <option value="all">All statuses</option>
+              <option value="Processing">Processing</option>
+              <option value="Shipped">Shipped</option>
+              <option value="Delivered">Delivered</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+            <button onClick="{{ adminClearFilters }}" style="padding:11px 16px;border:1px solid #D6D3D1;border-radius:10px;background:#fff;color:#57534E;font:600 14px Inter,sans-serif;cursor:pointer;" style-hover="border-color:#A8A29E;color:#1C1917;">Clear</button>
+          </div>
+
+          <div style="border:1px solid #E7E5E4;border-radius:16px;overflow:hidden;background:#fff;">
+            <div style="{{ adminGridHead }}padding:13px 20px;background:#FAFAF9;border-bottom:1px solid #E7E5E4;font:600 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#A8A29E;">
+              <span>Order</span><span>Customer</span><span>Date</span><span>Items</span><span>Total</span><span>Status</span>
+            </div>
+            <sc-if value="{{ adminHasRows }}">
+              <sc-for list="{{ adminRows }}" as="r" hint-placeholder-count="7">
+                <div style="{{ r.rowStyle }}">
+                  <span style="font:600 14px Inter,sans-serif;font-variant-numeric:tabular-nums;color:#1C1917;">{{ r.id }}</span>
+                  <span style="min-width:0;"><span style="display:block;font:600 14px Inter,sans-serif;color:#1C1917;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ r.name }}</span><span style="display:block;font:500 13px Inter,sans-serif;color:#78716C;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ r.email }}</span></span>
+                  <span style="font:500 14px Inter,sans-serif;color:#57534E;">{{ r.date }}</span>
+                  <span style="font:500 14px Inter,sans-serif;color:#57534E;font-variant-numeric:tabular-nums;">{{ r.itemsLabel }}</span>
+                  <span style="font:700 15px Inter,sans-serif;font-variant-numeric:tabular-nums;color:#1C1917;">{{ r.totalLabel }}</span>
+                  <span><span style="{{ r.chipStyle }}">{{ r.status }}</span></span>
+                </div>
+              </sc-for>
+            </sc-if>
+            <sc-if value="{{ adminNoRows }}">
+              <div style="padding:56px 20px;text-align:center;font:500 15px Inter,sans-serif;color:#78716C;">No orders match your filters.</div>
+            </sc-if>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:18px;flex-wrap:wrap;">
+            <span style="font:500 14px Inter,sans-serif;color:#78716C;">{{ adminShowingLabel }}</span>
+            <div style="display:flex;align-items:center;gap:7px;">
+              <button onClick="{{ adminPrev }}" aria-label="Previous page" style="width:36px;height:36px;border-radius:9px;border:1px solid #D6D3D1;background:#fff;color:#44403C;cursor:pointer;display:flex;align-items:center;justify-content:center;" style-hover="border-color:#A8A29E;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+              <sc-for list="{{ adminPageBtns }}" as="p" hint-placeholder-count="3">
+                <button onClick="{{ p.go }}" style="{{ p.style }}">{{ p.label }}</button>
+              </sc-for>
+              <button onClick="{{ adminNext }}" aria-label="Next page" style="width:36px;height:36px;border-radius:9px;border:1px solid #D6D3D1;background:#fff;color:#44403C;cursor:pointer;display:flex;align-items:center;justify-content:center;" style-hover="border-color:#A8A29E;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+            </div>
+          </div>
+        </sc-if>
+      </section>
+    </sc-if>
+  </main>
+
+  <footer style="border-top:1px solid #E7E5E4;">
+    <div style="max-width:1180px;margin:0 auto;padding:56px 32px;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:32px;">
+      <div>
+        <div style="font:600 17px/1 Inter,sans-serif;letter-spacing:.22em;">EDITIONS</div>
+        <p style="font-size:14px;line-height:1.6;color:#78716C;margin:14px 0 0;max-width:30ch;">Limited-edition prints from a rotating roster of independent photographers.</p>
+      </div>
+      <div>
+        <div style="font:600 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#A8A29E;margin-bottom:14px;">Shop</div>
+        <div style="display:flex;flex-direction:column;gap:10px;font:500 14px Inter,sans-serif;color:#44403C;">
+          <button onClick="{{ goShopAll }}" style="background:none;border:none;padding:0;text-align:left;cursor:pointer;color:inherit;font:inherit;" style-hover="color:#4F46E5;">All prints</button>
+          <span>New arrivals</span><span>Best sellers</span><span>Gift cards</span>
+        </div>
+      </div>
+      <div>
+        <div style="font:600 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#A8A29E;margin-bottom:14px;">Company</div>
+        <div style="display:flex;flex-direction:column;gap:10px;font:500 14px Inter,sans-serif;color:#44403C;"><span>About</span><span>Photographers</span><span>Sustainability</span></div>
+      </div>
+      <div>
+        <div style="font:600 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#A8A29E;margin-bottom:14px;">Help</div>
+        <div style="display:flex;flex-direction:column;gap:10px;font:500 14px Inter,sans-serif;color:#44403C;"><span>Shipping &amp; returns</span><span>Framing guide</span><span>Contact</span></div>
+      </div>
+    </div>
+    <div style="border-top:1px solid #E7E5E4;"><div style="max-width:1180px;margin:0 auto;padding:18px 32px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font:500 13px Inter,sans-serif;color:#A8A29E;"><span>© 2026 Editions. All rights reserved.</span><span>Terms · Privacy · Made in India</span></div></div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:860},&quot;showPhotographer&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;freeShippingThreshold&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:5000,&quot;min&quot;:0,&quot;max&quot;:20000,&quot;step&quot;:500,&quot;tsType&quot;:&quot;number&quot;}}">
+class Component extends DCLogic {
+  PRODUCTS = [
+    { id:'p1', title:'Coastal fog', photographer:'Maya Iyer', category:'Landscape', price:3200, image:'https://picsum.photos/seed/fog42/760/950' },
+    { id:'p2', title:'Sand dunes', photographer:'Arjun Rao', category:'Landscape', price:3200, image:'https://picsum.photos/seed/dune9/760/950' },
+    { id:'p3', title:'Concrete lines', photographer:'Devika Nair', category:'Architecture', price:3800, image:'https://picsum.photos/seed/arch3x/760/950' },
+    { id:'p4', title:'Stairwell', photographer:'Kabir Shah', category:'Architecture', price:3800, image:'https://picsum.photos/seed/stair7/760/950' },
+    { id:'p5', title:'Monstera study', photographer:'Lena Fox', category:'Botanical', price:2400, image:'https://picsum.photos/seed/leaf21/760/950' },
+    { id:'p6', title:'Dried stems', photographer:'Noor Ali', category:'Botanical', price:2400, image:'https://picsum.photos/seed/stem5x/760/950' },
+    { id:'p7', title:'Still motion', photographer:'Sara Lin', category:'Abstract', price:2900, image:'https://picsum.photos/seed/abs8x/760/950' },
+    { id:'p8', title:'Colour field', photographer:'Ravi Menon', category:'Abstract', price:2900, image:'https://picsum.photos/seed/field2/760/950' },
+    { id:'p9', title:'Harbour, 6am', photographer:'Tara Bose', category:'Black & white', price:3500, image:'https://picsum.photos/seed/harb6/760/950?grayscale' },
+    { id:'p10', title:'Crowd, blurred', photographer:'Imran Q.', category:'Black & white', price:3500, image:'https://picsum.photos/seed/crowd4/760/950?grayscale' },
+    { id:'p11', title:'Salt flats', photographer:'Maya Iyer', category:'Landscape', price:4200, image:'https://picsum.photos/seed/salt1x/760/950' },
+    { id:'p12', title:'Window light', photographer:'Devika Nair', category:'Architecture', price:3800, image:'https://picsum.photos/seed/win9x/760/950' }
+  ];
+  SIZES = [
+    { key:'a4', label:'A4', dim:'21 × 30 cm', add:0 },
+    { key:'a3', label:'A3', dim:'30 × 42 cm', add:1400 },
+    { key:'a2', label:'A2', dim:'42 × 59 cm', add:3200 }
+  ];
+  FRAMES = [
+    { key:'oak', label:'Natural oak', swatch:'#C9A77C', add:900, isNone:false },
+    { key:'black', label:'Black', swatch:'#1C1917', add:900, isNone:false },
+    { key:'white', label:'White', swatch:'#FFFFFF', add:900, isNone:false },
+    { key:'none', label:'Unframed', swatch:'transparent', add:0, isNone:true }
+  ];
+  CATS = ['Landscape','Architecture','Botanical','Abstract','Black & white'];
+
+  CUSTOMER = { name:'Aarav Sharma', email:'aarav.sharma@gmail.com' };
+  ADMIN_PER_PAGE = 7;
+  ADMIN_ORDERS = [
+    { id:'EDN-10461', name:'Diya Patel',     email:'diya.patel@outlook.com',   date:'22 Jun 2026', ts:622, status:'Processing', items:2, total:9100 },
+    { id:'EDN-10460', name:'Vivaan Reddy',   email:'vivaan.reddy@gmail.com',   date:'22 Jun 2026', ts:621, status:'Shipped',    items:1, total:4700 },
+    { id:'EDN-10459', name:'Ananya Iyer',    email:'ananya.iyer@yahoo.com',    date:'21 Jun 2026', ts:611, status:'Delivered',  items:3, total:11600 },
+    { id:'EDN-10458', name:'Kabir Nair',     email:'kabir.nair@gmail.com',     date:'21 Jun 2026', ts:610, status:'Cancelled',  items:1, total:3200 },
+    { id:'EDN-10457', name:'Saanvi Rao',     email:'saanvi@protonmail.com',    date:'20 Jun 2026', ts:601, status:'Processing', items:2, total:7600 },
+    { id:'EDN-10456', name:'Aditya Menon',   email:'aditya.menon@gmail.com',   date:'19 Jun 2026', ts:591, status:'Delivered',  items:1, total:5500 },
+    { id:'EDN-10455', name:'Ishaan Bose',    email:'ishaan.bose@hotmail.com',  date:'19 Jun 2026', ts:590, status:'Shipped',    items:2, total:8300 },
+    { id:'EDN-10454', name:'Myra Shah',      email:'myra.shah@gmail.com',      date:'18 Jun 2026', ts:581, status:'Delivered',  items:1, total:4100 },
+    { id:'EDN-10453', name:'Reyansh Gupta',  email:'reyansh.g@gmail.com',      date:'17 Jun 2026', ts:571, status:'Processing', items:3, total:12400 },
+    { id:'EDN-10452', name:'Anika Verma',    email:'anika.verma@gmail.com',    date:'16 Jun 2026', ts:561, status:'Delivered',  items:2, total:6800 },
+    { id:'EDN-10451', name:'Arjun Das',      email:'arjun.das@yahoo.com',      date:'15 Jun 2026', ts:551, status:'Shipped',    items:1, total:3800 },
+    { id:'EDN-10450', name:'Kiara Joshi',    email:'kiara.joshi@gmail.com',    date:'14 Jun 2026', ts:541, status:'Delivered',  items:2, total:9900 },
+    { id:'EDN-10449', name:'Vihaan Kapoor',  email:'vihaan.k@gmail.com',       date:'13 Jun 2026', ts:531, status:'Cancelled',  items:1, total:2900 },
+    { id:'EDN-10448', name:'Sara Khan',      email:'sara.khan@gmail.com',      date:'12 Jun 2026', ts:521, status:'Delivered',  items:1, total:4700 },
+    { id:'EDN-10447', name:'Dhruv Malhotra', email:'dhruv.m@gmail.com',        date:'11 Jun 2026', ts:511, status:'Delivered',  items:2, total:7300 },
+    { id:'EDN-10446', name:'Aarav Sharma',   email:'aarav.sharma@gmail.com',   date:'10 Jun 2026', ts:501, status:'Delivered',  items:1, total:5500 }
+  ];
+
+  state = {
+    screen:'home', productId:'p1', selSize:'a3', selFrame:'oak', qty:1,
+    activeCat:'all', sort:'featured', cart:[], orders:[], lastOrderId:null,
+    role:'customer', adminPage:1, adminEmail:'', adminStatus:'all', adminPlaced:[]
+  };
+
+  componentDidMount(){
+    const p9 = this.PRODUCTS.find(x=>x.id==='p9');
+    const p5 = this.PRODUCTS.find(x=>x.id==='p5');
+    const seed = {
+      id:'EDN-10428', date:'12 Jun 2026', status:'Delivered',
+      items:[
+        { title:p9.title, image:p9.image, sizeLabel:'A3 · Natural oak', qty:1, unitPrice:3500+1400+900 },
+        { title:p5.title, image:p5.image, sizeLabel:'A4 · Unframed', qty:2, unitPrice:2400 }
+      ]
+    };
+    seed.total = seed.items.reduce((s,i)=>s+i.unitPrice*i.qty,0);
+    this.setState({ orders:[seed] });
+  }
+
+  formatINR(n){
+    let s = Math.round(n).toString();
+    let last3 = s.slice(-3);
+    let rest = s.slice(0,-3);
+    if(rest) last3 = ',' + last3;
+    rest = rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',');
+    return '₹' + rest + last3;
+  }
+  top(){ try{ window.scrollTo({top:0,behavior:'instant'}); }catch(e){ window.scrollTo(0,0); } }
+  go(screen){ this.setState({ screen }); this.top(); }
+  openProduct(id){ this.setState({ screen:'pdp', productId:id, selSize:'a3', selFrame:'oak', qty:1 }); this.top(); }
+  setCategory(cat){ this.setState({ screen:'plp', activeCat:cat }); this.top(); }
+
+  addToBag(id,sizeKey,frameKey,qty){
+    const p=this.PRODUCTS.find(x=>x.id===id);
+    const s=this.SIZES.find(x=>x.key===sizeKey);
+    const fr=this.FRAMES.find(x=>x.key===frameKey);
+    const unitPrice=p.price+s.add+fr.add;
+    const key=id+'-'+sizeKey+'-'+frameKey;
+    let found=false;
+    const cart=this.state.cart.map(c=>{ if(c.key===key){ found=true; return {...c, qty:c.qty+qty}; } return c; });
+    if(!found) cart.push({ key, productId:id, title:p.title, image:p.image, sizeLabel:s.label, frameLabel:fr.label, unitPrice, qty });
+    this.setState({ cart });
+  }
+  addFromPdp(){
+    this.addToBag(this.state.productId, this.state.selSize, this.state.selFrame, this.state.qty);
+    this.setState({ screen:'cart' }); this.top();
+  }
+  changeQty(key,delta){
+    const cart=this.state.cart.map(c=> c.key===key ? {...c, qty:Math.max(1,c.qty+delta)} : c);
+    this.setState({ cart });
+  }
+  removeItem(key){ this.setState({ cart:this.state.cart.filter(c=>c.key!==key) }); }
+
+  placeOrder(){
+    if(!this.state.cart.length) return;
+    const subtotal=this.state.cart.reduce((s,i)=>s+i.unitPrice*i.qty,0);
+    const threshold=this.props.freeShippingThreshold ?? 5000;
+    const shipping = subtotal>=threshold ? 0 : 150;
+    const id='EDN-'+(10500+Math.floor(Math.random()*900));
+    const order={ id, date:'23 Jun 2026', status:'Processing',
+      items:this.state.cart.map(i=>({ title:i.title, image:i.image, sizeLabel:i.sizeLabel+' · '+i.frameLabel, qty:i.qty, unitPrice:i.unitPrice })),
+      total:subtotal+shipping };
+    const adminEntry={ id, name:this.CUSTOMER.name, email:this.CUSTOMER.email, date:'23 Jun 2026', ts:9000+this.state.adminPlaced.length+1,
+      status:'Processing', items:this.state.cart.reduce((s,i)=>s+i.qty,0), total:subtotal+shipping };
+    this.setState({ orders:[order, ...this.state.orders], adminPlaced:[adminEntry, ...this.state.adminPlaced], lastOrderId:id, cart:[], screen:'confirm' });
+    this.top();
+  }
+  viewOrder(id){ this.setState({ lastOrderId:id, screen:'confirm' }); this.top(); }
+
+  goAdmin(){ this.setState({ screen:'admin' }); this.top(); }
+  setRole(r){ const patch={ role:r }; if(r!=='admin' && this.state.screen==='admin') patch.screen='account'; this.setState(patch); }
+  setAdminPage(p){ this.setState({ adminPage:p }); }
+
+  renderVals(){
+    const f = (n)=>this.formatINR(n);
+    const st=this.state;
+    const showPhotographer = this.props.showPhotographer ?? true;
+    const threshold = this.props.freeShippingThreshold ?? 5000;
+
+    const decorate = (p)=>({
+      id:p.id, title:p.title, photographer:p.photographer, category:p.category, image:p.image,
+      priceLabel:'From '+f(p.price),
+      open:()=>this.openProduct(p.id),
+      add:()=>this.addToBag(p.id,'a3','oak',1)
+    });
+    const all = this.PRODUCTS.map(decorate);
+    const homeFeatured = all.slice(0,8);
+
+    const collections = this.CATS.map(c=>{
+      const items=this.PRODUCTS.filter(p=>p.category===c);
+      return { label:c, count:items.length+' prints', image:items[0].image, go:()=>this.setCategory(c) };
+    });
+    const navCats = this.CATS.map(c=>({ label:(c==='Black & white'?'B&W':c), go:()=>this.setCategory(c) }));
+
+    let plp = st.activeCat==='all' ? all.slice() : all.filter(p=>p.category===st.activeCat);
+    if(st.sort==='price-asc') plp=plp.slice().sort((a,b)=> this.PRODUCTS.find(x=>x.id===a.id).price - this.PRODUCTS.find(x=>x.id===b.id).price);
+    else if(st.sort==='price-desc') plp=plp.slice().sort((a,b)=> this.PRODUCTS.find(x=>x.id===b.id).price - this.PRODUCTS.find(x=>x.id===a.id).price);
+
+    const railBase='padding:9px 16px;border-radius:9999px;border:1px solid #D6D3D1;background:#fff;color:#44403C;font:500 14px/1 Inter,sans-serif;cursor:pointer;transition:border-color .15s,color .15s;';
+    const railActive='padding:9px 16px;border-radius:9999px;border:1px solid #4F46E5;background:#EEF2FF;color:#4F46E5;font:600 14px/1 Inter,sans-serif;cursor:pointer;';
+    const catRail = [{key:'all',label:'All prints'}].concat(this.CATS.map(c=>({key:c,label:c}))).map(c=>{
+      const active=st.activeCat===c.key;
+      const count = c.key==='all'? this.PRODUCTS.length : this.PRODUCTS.filter(p=>p.category===c.key).length;
+      return { label:c.label, count, select:()=>this.setState({activeCat:c.key}), style: active?railActive:railBase };
+    });
+
+    const plpTitle = st.activeCat==='all' ? 'Shop all prints' : st.activeCat;
+    const plpCountLabel = plp.length + (plp.length===1?' print':' prints');
+
+    const cp=this.PRODUCTS.find(x=>x.id===st.productId) || this.PRODUCTS[0];
+    const frame=this.FRAMES.find(x=>x.key===st.selFrame);
+    const optBase='flex:1;min-width:0;padding:12px 10px;border-radius:12px;border:1px solid #D6D3D1;background:#fff;cursor:pointer;text-align:center;transition:border-color .15s;';
+    const optActive='flex:1;min-width:0;padding:12px 10px;border-radius:12px;border:2px solid #4F46E5;background:#EEF2FF;cursor:pointer;text-align:center;';
+    const sizeOptions = this.SIZES.map(s=>{
+      const active=st.selSize===s.key;
+      const unit=cp.price+s.add+frame.add;
+      return { label:s.label, dim:s.dim, priceLabel:f(unit), select:()=>this.setState({selSize:s.key}), style: active?optActive:optBase };
+    });
+    const chipBase='display:flex;align-items:center;gap:9px;padding:8px 14px 8px 8px;border-radius:9999px;border:1px solid #D6D3D1;background:#fff;cursor:pointer;font:500 14px Inter,sans-serif;color:#1C1917;transition:border-color .15s;';
+    const chipActive='display:flex;align-items:center;gap:9px;padding:8px 14px 8px 8px;border-radius:9999px;border:2px solid #4F46E5;background:#EEF2FF;cursor:pointer;font:600 14px Inter,sans-serif;color:#1C1917;';
+    const frameOptions = this.FRAMES.map(fr=>{
+      const active=st.selFrame===fr.key;
+      const sw = fr.isNone
+        ? 'width:22px;height:22px;border-radius:9999px;border:1px solid #D6D3D1;background:repeating-linear-gradient(45deg,#fff,#fff 4px,#E7E5E4 4px,#E7E5E4 5px);'
+        : 'width:22px;height:22px;border-radius:9999px;border:1px solid rgba(28,25,23,.18);background:'+fr.swatch+';';
+      return { label:fr.label, swatchStyle:sw, select:()=>this.setState({selFrame:fr.key}), style: active?chipActive:chipBase };
+    });
+    const pdpPriceLabel = f(cp.price + this.SIZES.find(x=>x.key===st.selSize).add + frame.add);
+    const cpDesc = cp.title+' — a limited-edition print by '+cp.photographer+'. Archival giclée on 310 gsm cotton rag, signed and numbered in an edition of 50.';
+    let related = this.PRODUCTS.filter(p=>p.category===cp.category && p.id!==cp.id).map(decorate);
+    if(related.length<4) related = related.concat(all.filter(p=>p.id!==cp.id && !related.find(r=>r.id===p.id)));
+    related = related.slice(0,4);
+
+    const cartItems = st.cart.map(it=>({
+      key:it.key, title:it.title, image:it.image, sizeLabel:it.sizeLabel, frameLabel:it.frameLabel,
+      unitLabel:f(it.unitPrice), lineLabel:f(it.unitPrice*it.qty), qty:it.qty,
+      inc:()=>this.changeQty(it.key,1), dec:()=>this.changeQty(it.key,-1), remove:()=>this.removeItem(it.key)
+    }));
+    const subtotal = st.cart.reduce((s,i)=>s+i.unitPrice*i.qty,0);
+    const cartCount = st.cart.reduce((s,i)=>s+i.qty,0);
+    const shipping = subtotal>=threshold || subtotal===0 ? 0 : 150;
+    const total = subtotal+shipping;
+
+    const statusStyle = (s)=> s==='Delivered'
+      ? 'background:#DCFCE7;color:#15803D;'
+      : 'background:#FEF3C7;color:#B45309;';
+    const orders = st.orders.map(o=>({
+      id:o.id, date:o.date, status:o.status, totalLabel:f(o.total), itemCount:o.items.length+(o.items.length===1?' item':' items'),
+      thumbs:o.items.map(i=>({image:i.image})),
+      chipStyle:'display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:9999px;font:600 12px Inter,sans-serif;'+statusStyle(o.status),
+      view:()=>this.viewOrder(o.id)
+    }));
+
+    const lo = st.orders.find(o=>o.id===st.lastOrderId) || st.orders[0];
+    const lastOrderNumber = lo?lo.id:'';
+    const lastOrderItems = lo?lo.items.map(i=>({ title:i.title, image:i.image, sizeLabel:i.sizeLabel, qtyLabel:'Qty '+i.qty, lineLabel:f(i.unitPrice*i.qty) })):[];
+    const lastOrderTotal = lo?f(lo.total):'';
+
+    // ===== ADMIN =====
+    const adminChip = (s)=>{
+      const m = { Processing:'background:#FEF3C7;color:#B45309;', Shipped:'background:#EEF2FF;color:#4F46E5;', Delivered:'background:#DCFCE7;color:#15803D;', Cancelled:'background:#FEE2E2;color:#B91C1C;' };
+      return 'display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:9999px;font:600 12px Inter,sans-serif;white-space:nowrap;'+(m[s]||m.Processing);
+    };
+    const adminAll = [...st.adminPlaced, ...this.ADMIN_ORDERS].slice().sort((a,b)=>b.ts-a.ts);
+    const adminRevenue = adminAll.filter(o=>o.status!=='Cancelled').reduce((s,o)=>s+o.total,0);
+    const adminPending = adminAll.filter(o=>o.status==='Processing'||o.status==='Shipped').length;
+    const emailQ = st.adminEmail.trim().toLowerCase();
+    const adminFiltered = adminAll.filter(o=> (st.adminStatus==='all'||o.status===st.adminStatus) && (!emailQ || o.email.toLowerCase().includes(emailQ)) );
+    const perPage = this.ADMIN_PER_PAGE;
+    const adminPages = Math.max(1, Math.ceil(adminFiltered.length/perPage));
+    const curPage = Math.min(st.adminPage, adminPages);
+    const startIdx = (curPage-1)*perPage;
+    const gridCols = 'display:grid;grid-template-columns:128px 1.6fr 116px 84px 116px 124px;gap:16px;align-items:center;';
+    const adminRows = adminFiltered.slice(startIdx, startIdx+perPage).map(o=>({
+      id:o.id, name:o.name, email:o.email, date:o.date, status:o.status,
+      itemsLabel:o.items+(o.items===1?' item':' items'), totalLabel:f(o.total),
+      chipStyle:adminChip(o.status), rowStyle:gridCols+'padding:15px 20px;border-top:1px solid #F0EEEC;'
+    }));
+    const adminShowingLabel = adminFiltered.length===0 ? 'No orders match your filters'
+      : 'Showing '+(startIdx+1)+'–'+Math.min(startIdx+perPage, adminFiltered.length)+' of '+adminFiltered.length;
+    const pgBase='min-width:36px;height:36px;padding:0 9px;border-radius:9px;border:1px solid #D6D3D1;background:#fff;color:#44403C;font:600 14px Inter,sans-serif;cursor:pointer;';
+    const pgActive='min-width:36px;height:36px;padding:0 9px;border-radius:9px;border:1px solid #1C1917;background:#1C1917;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer;';
+    const adminPageBtns = Array.from({length:adminPages},(_,i)=>i+1).map(p=>({ label:String(p), style: p===curPage?pgActive:pgBase, go:()=>this.setAdminPage(p) }));
+    const segBase='padding:7px 16px;border:none;background:transparent;color:#57534E;font:600 13px Inter,sans-serif;cursor:pointer;border-radius:8px;';
+    const segActive='padding:7px 16px;border:none;background:#fff;color:#1C1917;font:600 13px Inter,sans-serif;cursor:pointer;border-radius:8px;box-shadow:0 1px 2px rgba(28,25,23,.14);';
+
+    return {
+      isHome:st.screen==='home', isPLP:st.screen==='plp', isPDP:st.screen==='pdp',
+      isCart:st.screen==='cart', isCheckout:st.screen==='checkout', isConfirm:st.screen==='confirm', isAccount:st.screen==='account',
+      isAdmin:st.screen==='admin', adminAllowed: st.role==='admin', adminRestricted: st.role!=='admin', showAdminNav: st.role==='admin', roleIsAdmin: st.role==='admin',
+      goAdmin:()=>this.goAdmin(), setRoleAdmin:()=>this.setRole('admin'), setRoleCustomer:()=>this.setRole('customer'),
+      roleCustStyle: st.role==='customer'?segActive:segBase, roleAdminStyle: st.role==='admin'?segActive:segBase,
+      adminRows, adminShowingLabel, adminPageBtns, adminGridHead:gridCols,
+      adminOrdersCount:adminAll.length, adminRevenueLabel:f(adminRevenue), adminPendingCount:adminPending,
+      adminEmail:st.adminEmail, onAdminEmail:(e)=>this.setState({adminEmail:e.target.value, adminPage:1}),
+      adminStatus:st.adminStatus, onAdminStatus:(e)=>this.setState({adminStatus:e.target.value, adminPage:1}),
+      adminClearFilters:()=>this.setState({adminEmail:'', adminStatus:'all', adminPage:1}),
+      adminPrev:()=>this.setAdminPage(Math.max(1,curPage-1)), adminNext:()=>this.setAdminPage(Math.min(adminPages,curPage+1)),
+      adminHasRows: adminRows.length>0, adminNoRows: adminRows.length===0,
+      goHome:()=>this.go('home'), goShopAll:()=>this.setCategory('all'), goCart:()=>this.go('cart'),
+      goCheckout:()=>this.go('checkout'), goAccount:()=>this.go('account'), placeOrder:()=>this.placeOrder(),
+      navCats, collections, homeFeatured, plpProducts:plp, catRail, plpTitle, plpCountLabel,
+      sort:st.sort, onSort:(e)=>this.setState({sort:e.target.value}),
+      showPhotographer,
+      cpTitle:cp.title, cpPhotographer:cp.photographer, cpCategory:cp.category, cpImage:cp.image, cpDesc,
+      pdpPriceLabel, sizeOptions, frameOptions, related,
+      pdpQty:st.qty, pdpInc:()=>this.setState({qty:st.qty+1}), pdpDec:()=>this.setState({qty:Math.max(1,st.qty-1)}),
+      addFromPdp:()=>this.addFromPdp(),
+      cartItems, cartCount, cartEmpty: st.cart.length===0, hasItems: st.cart.length>0,
+      subtotalLabel:f(subtotal), shippingLabel: shipping===0?'Free':f(shipping), totalLabel:f(total),
+      freeShipNote: subtotal>=threshold||subtotal===0 ? 'You qualify for free shipping.' : 'Free shipping over '+f(threshold)+'.',
+      orders, lastOrderNumber, lastOrderItems, lastOrderTotal
+    };
+  }
+}
+</script>
+</body>
+</html>
