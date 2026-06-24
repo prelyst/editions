@@ -1,25 +1,71 @@
-# CODING AGENTS: READ THIS FIRST
+# Editions — fine-art print storefront
 
-This is a **handoff bundle** from Claude Design (claude.ai/design).
+A minimal, clean e-commerce storefront for limited-edition fine-art prints,
+implemented as a **Vite + React + TypeScript** app.
 
-A user mocked up designs in HTML/CSS/JS using an AI design tool, then exported this bundle so a coding agent can implement the designs for real.
+This was recreated from a Claude Design prototype (`Storefront.dc.html`). The
+original handoff bundle — the design assistant chat transcript and the HTML/JS
+prototype — is preserved under [`project/`](./project) and [`chats/`](./chats)
+as the source of truth for the visual design.
 
-## What you should do — IMPORTANT
+## Getting started
 
-**Read the chat transcripts first.** There are 1 chat transcript(s) in `chats/`. The transcripts show the full back-and-forth between the user and the design assistant — they tell you **what the user actually wants** and **where they landed** after iterating. Don't skip them. The final HTML files are the output, but the chat is where the intent lives.
+```bash
+npm install
+npm run dev        # start the dev server
+npm run build      # production build → dist/
+npm run preview    # serve the production build
+npm run typecheck  # tsc --noEmit
+```
 
-**Read `project/Storefront.dc.html` in full.** The user had this file open when they triggered the handoff, so it's almost certainly the primary design they want built. Read it top to bottom — don't skim. Then **follow its imports**: open every file it pulls in (shared components, CSS, scripts) so you understand how the pieces fit together before you start implementing.
+## What's implemented
 
-**If anything is ambiguous, ask the user to confirm before you start implementing.** It's much cheaper to clarify scope up front than to build the wrong thing.
+All seven storefront screens from the prototype, fully wired, plus the
+role-gated admin dashboard:
 
-## About the design files
+| Route             | Screen                                                            |
+| ----------------- | ---------------------------------------------------------------- |
+| `/`               | Home — editorial hero, collections, "new this week", feature row |
+| `/shop`           | Product listing — category chips + sort (`?category=` param)     |
+| `/product/:id`    | Product detail — size/frame/qty selectors with live pricing      |
+| `/cart`           | Bag — quantity steppers, remove, order summary                   |
+| `/checkout`       | Checkout — contact / shipping / payment + summary                |
+| `/confirmation`   | Order confirmation                                               |
+| `/account`        | Account / order history + "View as" customer/admin role switch   |
+| `/admin`          | Admin orders dashboard (role-gated)                              |
 
-The design medium is **HTML/CSS/JS** — these are prototypes, not production code. Your job is to **recreate them pixel-perfectly** in whatever technology makes sense for the target codebase (React, Vue, native, whatever fits). Match the visual output; don't copy the prototype's internal structure unless it happens to fit.
+**Browse → buy flow:** adding a print to the bag, checking out, and placing an
+order records the order, surfaces it in account history, and (for admins) adds
+it to the store-wide admin ledger. The cart badge, totals, free-shipping
+threshold, and INR (₹) formatting all match the prototype.
 
-**Don't render these files in a browser or take screenshots unless the user asks you to.** Everything you need — dimensions, colors, layout rules — is spelled out in the source. Read the HTML and CSS directly; a screenshot won't tell you anything they don't.
+**Admin dashboard** appears only when you switch to the **Admin** role on the
+Account page. It shows KPIs (orders, revenue excluding cancelled, awaiting
+fulfilment), an email + status filter, and 7-per-page pagination over a seeded
+ledger of 16 orders, newest first.
 
-## Bundle contents
+## Design fidelity
 
-- `README.md` — this file
-- `chats/` — conversation transcripts (read these!)
-- `project/` — the `E-commerce site prototype` project files (HTML prototypes, assets, components)
+The prototype kept most styling inline; this port preserves that for pixel
+fidelity. The prototype's `style-hover` / `style-focus` directives are
+reproduced as the small set of interaction classes in
+[`src/index.css`](./src/index.css). Design tokens are unchanged: indigo
+`#4F46E5` accent, stone/warm-gray neutrals on a `#FAFAF9` ground, Inter for UI,
+Bodoni Moda for the hero display type.
+
+> Product imagery uses Picsum placeholder photos (carried over from the
+> prototype) — swap in real print photography when available.
+
+## Project structure
+
+```
+src/
+  main.tsx              entry
+  App.tsx               router + providers
+  store.tsx             cart / orders / role context (the prototype's state + methods)
+  config.ts             showPhotographer, free-shipping threshold
+  format.ts             INR formatter
+  data/                 catalog (products/sizes/frames) + order ledger
+  components/           Header, Footer, Layout, ProductCard, Icons
+  pages/                Home, PLP, PDP, Cart, Checkout, Confirmation, Account, Admin
+```
