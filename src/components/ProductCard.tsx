@@ -13,7 +13,7 @@ export default function ProductCard({
   variant: Variant;
 }) {
   const navigate = useNavigate();
-  const priceLabel = "From " + formatINR(product.price);
+  const priceLabel = formatINR(product.price);
   const infoMarginTop = variant === "related" ? 13 : 14;
 
   return (

@@ -5,13 +5,18 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { PRODUCTS, SIZES, FRAMES } from "./data/catalog";
+import { PRODUCTS } from "./data/catalog";
 import {
   ADMIN_ORDERS,
   CUSTOMER,
   type AdminOrder,
 } from "./data/orders";
-import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from "./config";
+import {
+  FREE_SHIPPING_THRESHOLD,
+  SHIPPING_FEE,
+  DEFAULT_SIZE_LABEL,
+  DEFAULT_FRAME_LABEL,
+} from "./config";
 
 export interface CartItem {
   key: string;
@@ -48,7 +53,7 @@ interface StoreValue {
   subtotal: number;
   shipping: number;
   total: number;
-  addToBag: (id: string, sizeKey: string, frameKey: string, qty: number) => void;
+  addToBag: (id: string, qty: number) => void;
   changeQty: (key: string, delta: number) => void;
   removeItem: (key: string) => void;
 
@@ -70,8 +75,8 @@ function seedOrders(): Order[] {
   const p9 = PRODUCTS.find((x) => x.id === "p9")!;
   const p5 = PRODUCTS.find((x) => x.id === "p5")!;
   const items: OrderLine[] = [
-    { title: p9.title, image: p9.image, sizeLabel: "A3 · Natural oak", qty: 1, unitPrice: 3500 + 1400 + 900 },
-    { title: p5.title, image: p5.image, sizeLabel: "A4 · Unframed", qty: 2, unitPrice: 2400 },
+    { title: p9.title, image: p9.image, sizeLabel: "A4 · Black", qty: 1, unitPrice: p9.price },
+    { title: p5.title, image: p5.image, sizeLabel: "A4 · Black", qty: 2, unitPrice: p5.price },
   ];
   const total = items.reduce((s, i) => s + i.unitPrice * i.qty, 0);
   return [{ id: "EDN-10428", date: "12 Jun 2026", status: "Delivered", items, total }];
@@ -96,12 +101,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     subtotal >= FREE_SHIPPING_THRESHOLD || subtotal === 0 ? 0 : SHIPPING_FEE;
   const total = subtotal + shipping;
 
-  function addToBag(id: string, sizeKey: string, frameKey: string, qty: number) {
+  function addToBag(id: string, qty: number) {
     const p = PRODUCTS.find((x) => x.id === id)!;
-    const s = SIZES.find((x) => x.key === sizeKey)!;
-    const fr = FRAMES.find((x) => x.key === frameKey)!;
-    const unitPrice = p.price + s.add + fr.add;
-    const key = id + "-" + sizeKey + "-" + frameKey;
+    const unitPrice = p.price;
+    const key = id; // one fixed configuration per product, so merge by product
     setCart((prev) => {
       let found = false;
       const next = prev.map((c) => {
@@ -117,8 +120,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           productId: id,
           title: p.title,
           image: p.image,
-          sizeLabel: s.label,
-          frameLabel: fr.label,
+          sizeLabel: DEFAULT_SIZE_LABEL,
+          frameLabel: DEFAULT_FRAME_LABEL,
           unitPrice,
           qty,
         });
